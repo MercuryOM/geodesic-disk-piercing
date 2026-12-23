@@ -1,6 +1,6 @@
 # Four Points Suffice to Pierce Pairwise Intersecting Geodesic Disks in a Simple Polygon
 
-**MercuryOM · v2.0 · 23 December 2026 · Preprint with a Lean 4 proof**
+**MercuryOM · v2.0 · 23 December 2026 · Preprint with a Lean 4 proof · Not peer reviewed**
 
 Four points always suffice for a pairwise intersecting family of closed geodesic disks of arbitrary nonnegative radii in a simple polygon. Three can fail even in a square. The upper bound allows infinite families and boundary points.
 
