@@ -1,0 +1,8 @@
+leanexport Statement -- Piercing.exact_four Piercing.polygon_four Piercing.square_witness
+exit 0 seconds 8.71
+bytes 328997569 sha256 a0781c3ba8ec762a518bfda53357d54541f60424d8af7810e7b0d9998dae16e0
+leanchecker --from-export proof.ndjson
+exit 0 seconds 41.53
+leanchecker-paranoid --from-export proof.ndjson
+exit 0 seconds 54.04
+PASS Piercing.exact_four Piercing.polygon_four Piercing.square_witness

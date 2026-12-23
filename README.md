@@ -1,37 +1,29 @@
 # Four Points Suffice to Pierce Pairwise Intersecting Geodesic Disks in a Simple Polygon
 
-**Candidate proof · v1.0 · 23 December 2026**
+**MercuryOM · v2.0 · 23 December 2026 · Preprint with a Lean 4 proof**
 
-**MercuryOM** · [English preprint](paper.pdf) · [LaTeX source](paper.tex) · [Chinese supporting notes](Manuscript.zh.md)
+Four points always suffice for a pairwise intersecting family of closed geodesic disks of arbitrary nonnegative radii in a simple polygon. Three can fail even in a square. The upper bound allows infinite families and boundary points.
 
-The English paper is the primary text. The theorem has not been peer reviewed or formalized in Lean. The code checks finite numerical claims. It does not verify the geometric reductions.
+[English preprint](paper.pdf) · [Expanded theorem statements](Lean/Statement.lean) · [Final proof](Lean/Exact.lean) · [Checked archive](https://github.com/MercuryOM/geodesic-disk-piercing/releases/download/v2.0/Piercing-Four-Checked.zip)
 
-## Claim
+**Correction.** Version 1 has a sign error in Section 5. The affected proof and certificates have been replaced. The conclusion and the 16-disk example are unchanged. See [revision note](CHANGES.md). The old materials remain in the [v1.0 tag](https://github.com/MercuryOM/geodesic-disk-piercing/tree/v1.0) for historical reference.
 
-Let P be a closed simple polygon without holes, with its intrinsic Euclidean path metric. For any finite family of pairwise intersecting closed metric balls in P, with arbitrary nonnegative radii, there is a set of at most four points of P meeting every ball. Some families require four points.
+## Inspect and replay
 
-The previously published [five-point bound](https://doi.org/10.1016/j.comgeo.2022.101947) concerns arbitrary radii. The [three-point theorem](https://doi.org/10.1016/j.comgeo.2025.102209) concerns equal radii.
+The PDF outlines the argument. The complete proof is in the 295 Lean modules. Start with Piercing.polygon_four and Piercing.square_witness in Statement.lean. The combined statement is Piercing.sharp in Exact.lean. The repaired estimate is Cap.corrected in ProjectionSign.lean. The catalog proof is in Exact.lean and CellSound.lean.
 
-## How to check the argument
+Extract Piercing-Four-Checked.zip from the release. Use Python 3.11+ and the binaries of Lean 4.38.0-rc1 on PATH in the extracted directory.
 
-1. [Lower bound](lower/lower.md). A convex square contains 16 ordinary disks. Enumerating realizable coverage masks rules out every three-point transversal. The input is integer data. No claim about earlier lower-bound constructions is needed.
-2. [Geometry](tools/tools.md). Minimize the maximum signed excess of distance over radius. A nonpositive minimum gives a common point. Otherwise normalize the minimum to one. The three supporting disks come from [Lemma 2 of the five-point paper](https://arxiv.org/pdf/2112.05962). The directions are initial directions of shortest paths.
-3. [Interior case](interior/interior.md). If the minimizing center is at distance at least four from the boundary, a four-point configuration suffices. The associated [support-line lemma](interior/support.md) is also used in the last case.
-4. [Angular reduction](angular/angular.md). Split directions at the reversals of the three support directions. For a gap of width L with cos(L/2) at least 0.13, either the disks assigned to the gap and missing the center have a common point or the entire family can be pierced by four points.
-5. [Remaining gaps](final/proof.md). In a hypothetical counterexample some gap must fail the common-point test. Inside that gap compare the minimum of (radius minus one) divided by center distance with a tabulated threshold. A small value supplies a visible region for a four-point certificate. Otherwise the proposed proof constructs a common point for the gap. This is the main step to scrutinize. If every gap passes, one point per gap and the minimizing center suffice.
-
-## Reproduction
-
-Unzip the archive and run Python 3.10 or later, with assertions enabled, from the directory containing this file.
-
-~~~sh
-python -B check.py
+~~~text
+python -X utf8 -B check_names.py proof.ndjson
+leanchecker --from-export proof.ndjson
+leanchecker-paranoid --from-export proof.ndjson
 ~~~
 
-No network, compiler or external packages are required. The saved tables are checked with integer and rational arithmetic. The C++ search in final/ is optional and overwrites its output if run. Use a separate copy for exploration. SHA256SUMS checks file integrity, not authorship.
+The name and axiom check and both replays returned exit status 0 locally. Expected proof.ndjson SHA-256 is a0781c3ba8ec762a518bfda53357d54541f60424d8af7810e7b0d9998dae16e0. The export lists propext, Quot.sound and Classical.choice. Both replay tools come from the same Lean distribution. No independent peer review is claimed.
 
-## Scope and provenance
+The source-only archive omits proof.ndjson. See [source build notes in Chinese](Lean/README.md), [pinned dependencies](Lean/dependencies.json) and [source hashes](Lean/manifest.json). Rebuilding from sources requires precompiled dependencies and adapting local Windows cache paths in the scripts. Replaying the checked archive does not require these caches.
 
-The author directed the research, collected relevant papers, helped choose the approaches and performed preliminary manual checks. OpenAI GPT models in Codex contributed substantially to mathematical arguments, examples, programming, computational checks, critique, translation and writing. Those checks are not external peer review. This draft includes corrections to the visible-ray condition, the moving projection limit, and a derivative bound. See [review notes](NOTES.md). All rights reserved.
- 
-[Chinese manuscript in one file](Manuscript.zh.md)
+## Contributions
+
+The author directed the project, gathered literature, helped choose approaches and performed preliminary manual checks. OpenAI GPT models contributed substantially to mathematical arguments, experiments, formalization, review and writing. Gemini models assisted with formalization. All rights reserved.

@@ -1,1 +1,0 @@
-PASS 1404 tiles, exact coverage and inequalities {'quadratic': 149, 'angular': 1054, 'subboxes': 110706, 'angle empty': 161, 'analytic': 40}

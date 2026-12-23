@@ -1,0 +1,7 @@
+SHA256 a0781c3ba8ec762a518bfda53357d54541f60424d8af7810e7b0d9998dae16e0
+{'exporter': {'name': 'lean4export', 'version': '3.2.0'}, 'format': {'version': '3.2.0'}, 'lean': {'githash': '4b0b4e960f459d46bcc702df65fcda065cba602f', 'version': '4.38.0-rc1'}}
+Piercing.exact_four type 1716027 proof 5965805
+Piercing.polygon_four type 5968281 proof 5968383
+Piercing.square_witness type 5968416 proof 5968676
+Piercing declarations Counter({'thm': 1682, 'def': 573}) axioms ['Classical.choice', 'Quot.sound', 'propext']
+PASS names and axioms

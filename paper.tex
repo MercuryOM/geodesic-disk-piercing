@@ -9,373 +9,107 @@
 \newcommand{\R}{\mathbb R}
 \newcommand{\file}[1]{\texttt{#1}}
 \newtheorem{lemma}{Lemma}
-\newtheorem*{claim}{Proposed theorem}
+\newtheorem*{claim}{Theorem}
 \setlength{\emergencystretch}{3em}
 \allowdisplaybreaks
-\title{\color{ink}Four Points Suffice to Pierce Pairwise Intersecting Geodesic Disks in a Simple Polygon\\[5pt]\large A computer-assisted candidate proof}
+\title{Four Points Suffice to Pierce Pairwise Intersecting Geodesic Disks in a Simple Polygon}
 \author{\authorname}
-\date{23 December 2026 \quad Version 1.0 \quad Preprint}
+\date{23 December 2026 \quad Version 2.0 \quad Preprint}
 \begin{document}
 \maketitle
 \begin{abstract}
-We propose a proof that the worst-case piercing number for pairwise intersecting geodesic disks of arbitrary radii in a simple polygon is four. We normalize at a smallest disk meeting the family. If a directional class cannot be pierced by one point, paths to the supporting centers force a region of visibility. In the most asymmetric case we use a disk missed by a trial point to obtain a supporting line for that region. Finite rational certificates check the resulting inequalities over continuous parameter ranges. A separate example of sixteen disks supplies the lower bound. The geometric reductions have not been formally verified or peer reviewed.
+Four points suffice to meet every member of a pairwise intersecting family of closed geodesic disks of arbitrary radii in a simple polygon. A family of sixteen disks in a square shows that three points may fail. We give a proof outline and a complete Lean 4 proof as an integral part of this preprint. The upper bound uses directions at a minimax center, geometric reductions for a gap between supports, and verified inequalities on parameter cells. This revision corrects a projection error in version 1 and replaces the affected certificate arguments.
 \end{abstract}
-\section{Statement and plan}
-Let $P$ be a closed simple polygonal region without holes, with intrinsic Euclidean length metric $d$. Write $B(C,r)=\{X\in P:d(C,X)\le r\}$. Centers and piercing points may lie on the boundary.
+
+\section{Statement}
+Let $P\subset\mathbb R^2$ be compact with nonempty interior and $P=\overline{\operatorname{int} P}$. Its boundary is a single simple closed polygonal curve of at least three edges. Equivalently for our boundary convention, the edges in cyclic order, each parametrized on $[0,1)$, give each boundary point exactly one representation. We use
+\[
+ d_P(x,y)=\inf_\gamma \operatorname{Var}_{[0,1]}(\gamma),\qquad
+ B_P(c,r)=\{x\in P:d_P(c,x)\le r\},
+\]
+where the infimum runs over continuous curves in $P$ from $x$ to $y$. Centers belong to $P$ and radii are nonnegative real numbers.
+
 \begin{claim}
-Every family of pairwise intersecting disks $B(C_i,r_i)$ in $P$ has a transversal of at most four points. Three do not always suffice.
+If every two distinct indices in a family $(B_P(c_i,r_i))_{i\in I}$ have intersecting disks, there exist $p_1,\ldots,p_4\in P$ such that every disk contains some $p_j$. No smaller universal bound holds.
 \end{claim}
-The upper bound went from fourteen \cite{bose} to five \cite{five}. The tight result for equal radii is three \cite{unit}. Here we allow arbitrary nonnegative radii. Our lower bound uses a convex polygon, so that all distances there are Euclidean.
+The points may repeat. The index set need not be finite. The upper bound improves the five-point bound of Abu-Affash, Carmi and Maman \cite{five}, following the earlier work of Bose, Carmi and Shermer \cite{bose}. The equal-radius problem admits a sharper bound \cite{unit}.
 
-It suffices to consider finite nonempty families by the finite intersection property in $P^4$: meeting each closed disk is a closed condition on quadruples. Assume no common point, which also excludes zero radii. Put
+\paragraph{How to read the proof.}
+The following sections explain the reductions and give the final deduction. The detailed geometric case analysis and the arithmetic certificates are supplied in the accompanying Lean sources. The text alone is an outline. The expanded statements are \texttt{polygon\_four} and \texttt{square\_witness} in \texttt{Statement.lean}. All identifiers below are relative to the \texttt{Piercing} namespace.
+
+\section{From a family to an obstructed gap}
+For each disk $D_i$ consider the subset of $P^4$ consisting of quadruples with at least one coordinate in $D_i$. This set is closed, being a finite union of inverse images of closed sets under coordinate projections. Once every finite subfamily has a transversal of size at most four, these subsets have the finite intersection property. Compactness of $P^4$ gives the assertion for the whole family. The formal reduction in \texttt{Target.lean} separates closedness of intrinsic disks from the finite case.
+
+For a nonempty finite family minimize the function
 \[
- \rho=\min_{X\in P}\max_i(d(X,C_i)-r_i).
+ x\longmapsto\max_i(d_P(x,c_i)-r_i)
 \]
-Choose a minimizer $O$ as origin and scale to $\rho=1$. Write $d_i=d(O,C_i)$, $z_i=d_i-r_i\le1$, $\U=\{i:z_i>0\}$ and $R=d(O,\partial P)$. Each $r_i\ge1$ since each disk meets all the others. By Lemma 2 of \cite{five}, $R>1$ and three supporting disks with $z_i=1$ have initial unit directions $u_i$ to their centers strictly surrounding zero. The closed Euclidean disk of radius $R$ about $O$ lies in $P$, by considering a nearest boundary point.
+on $P$. Write $o$ for a minimizer. A nonpositive minimum gives a common point. Otherwise write $\rho>0$ for the minimum. Each positive deficit at $o$ is at most $\rho$. Disks containing $o$ are already hit if we reserve one point for $o$.
 
-The reversed support directions divide the circle into three gaps, each shorter than $\pi$. Assign disks of $\U$ by their initial directions. If each class has a common point, adding $O$ suffices. Some cases instead produce four new points for the entire family. We deal first with $R\ge4$, then with a gap of width $L$ in three ranges of $k=\cos(L/2)$. Only $k<0.13$ requires the final, two-parameter certificate.
+The support reduction takes three active directions at $o$ surrounding the origin. The directions are initial directions of shortest paths, so a straight segment to a center need not lie in the polygon. The opposite directions delimit three angular gaps. If the disks missed by $o$ assigned to each gap have a common point within that class, we use one point per gap in addition to $o$. Other cases give a transversal for the entire family directly. In particular, \texttt{clearance\_four} in \texttt{Interior.lean} handles boundary clearance at least $4\rho$.
 
-\section{Projections and crossings}
-We use uniqueness of shortest paths, their bending only at polygon vertices, and convexity of distance to a fixed point along a shortest path \cite{five}. For interior $Z$ let $F_Z(Y)$ be the initial unit direction to $Y$ multiplied by $d(Z,Y)$, with $F_Z(Z)=0$.
-\begin{lemma}
-$F_Z$ is nonexpansive. If $ZQ$ is visible and $a$ is the initial direction from $Z$ to $C$, then
-$d(C,Q)\ge d(C,Z)-a\cdot(Q-Z)$.
-\end{lemma}
-\begin{proof}
-Proportionally parametrized paths depend continuously on endpoints by compactness and uniqueness of subsequential limits. Read the initial direction on a small interior circle. Thus $F_Z$ is continuous. On a geodesic the visible set and the inverse images of the finitely many vertex rays (including the origin) form a finite closed cover. On each member the map is nonexpansive, by Euclidean displacement or the radial triangle inequality. From each parameter jump to the rightmost parameter in a member containing it and extending farther right. Such a member exists by finiteness and right approximation. Each jump exhausts one member. Add the bounds, then project along $a$.
-\end{proof}
-Write $F=F_O$. Pair a target $C$ of excess $z>0$ and direction $u$ with a reference $E$ of excess $a>0$ and direction $-x$. For $Q$ on the geodesic between centers, projection of the two subpaths and pairwise intersection give
+For a gap bounded by the negatives of unit support directions $u,v$, put $k=\|u+v\|/2$. The proof in \texttt{Hard.lean} records what happens when the common-point construction fails. A missed disk supplies a direction, a clipped test on the bisector, and constraints from the obstruction. This makes the failure itself useful in pruning the possible configurations.
+
+\section{Corrected support estimate}
+In the small-$k$ reduction ($k<1/3$), choose the positive horizontal axis along the opposite bisector. Up to interchanging the two supports their coordinates are
 \[
- (u-x)\cdot F(Q)\ge z+a. \tag{1}
+ (-k,y),\quad(-k,-y),\qquad y=\sqrt{1-k^2}.
 \]
-Thus $u\ne x$, and the image stays in an open half-plane and sweeps the short arc in order. Indeed an excursion away from a repeated ray has visible endpoints, since at invisible points the direction is locally constant. The geodesic between the two visible endpoints on the ray must be straight, a contradiction.
+Let $d_i=d_P(o,c_i)$ and write $(X,Y)$ for the unit direction of a target at positive distance. The two support inequalities bound $r_i$ below by $\rho$ minus $d_i$ times the respective inner products. Taking the stronger one gives
+\begin{align*}
+r_i&\ge \rho-d_i\min\{-kX+yY,-kX-yY\}\\
+   &=\rho+d_i(kX+y|Y|).
+\end{align*}
+The derivation from the supported configuration is \texttt{Cap.corrected} in \texttt{ProjectionSign.lean}. Reflection in the horizontal axis exchanges the two inner products and leaves their minimum unchanged.
 
-Write $e_\theta=(\cos\theta,\sin\theta)$. An ordinary ray avoids all polygon vertices. For a direction $e$ strictly in the sweep, ordinary, there is a visible crossing $Q=te$. With $h=x\cdot e$ and $\phi=\angle(u,e)$,
+\paragraph{Correction to version 1.}
+Section 5 of the previous text used $-kX$ in place of $+kX$ in the final expression, with $\rho=1$. The difference between the corrected and old right-hand sides is $2d_i kX$, whose sign depends on $X$. Thus the old estimate cannot simply be substituted throughout. The affected bounds and certificates have been reworked. Use the present proof in place of the former Sections 5--7 and their computational checks.
+
+In \texttt{Repair.lean}, the reduction \texttt{exact\_iff\_below\_quarter} disposes of the remaining hard instances with $k\ge 1/4$, including equality, leaving those with $k<1/4$. The latter require additional geometric tests. In particular, the proof distinguishes the order of directions at a crossing. One construction truncates a ray to an inner circle and passes to the limit, while another uses a prefix of a path to a center. See \texttt{RightLimit.lean}, \texttt{RightProbe.lean} and \texttt{RightLarge.lean}. The next section describes the interface at which the last geometric cases are discharged.
+
+\section{Closing the scalar cases}
+We spell out the logical interface to distinguish coverage of a continuum from testing sample points. In \texttt{RightEnd.lean}, a tile $t$ specifies ranges and a candidate position $(x_t,y_t)$. The predicate $\mathrm{Params}$ requires the tile fit for $(R,C,h)$ together with
+\begin{gather*}
+1.4<R<4,\quad C>0,\quad S\ge0,\quad C^2+S^2=1,\\
+4<R(1+3C),\qquad R(1-C)<1.8,\qquad h\ge0,\\
+\ell>0,\quad c\ge0,\quad f>0,\quad c^2+f^2=1,\quad
+(\ell c,\ell f)=(x_t,y_t).
+\end{gather*}
+Here the letters denote the normalized scalar variables of that file. With these variables fixed, the obstruction $\mathrm{Counter}$ requires that for \emph{every} $Z,A$ satisfying
 \[
- t(\cos\phi-h)\ge z+a,\qquad d(C,Q)\le r_C-a-ht. \tag{2}
+ R\le Z,\qquad Z(cC+fS)\le A,
 \]
-Try the point at length $s$ on this ray, clipping to the visible prefix. For $t\le s$ a miss implies $(1+h)t<s-a$ by going through $Q$. For $t\ge s$ it suffices that $d(Q,E)-r_E\ge z(t/s-1)$, by convex interpolation from $O$. In particular $sh\ge z$ suffices if $a\ge z$.
+at least one of the near and far alternatives defined in \texttt{RightScale.lean} holds. Thus a single admissible test excluding both alternatives refutes this obstruction.
 
-We use ordinary rays avoiding center directions, then pass to common subsequences fixing side and crossing type for each of the finitely many disks. Distances and crossings have limits by compactness. A genuine miss has positive slack. Closedness extends visibility to limiting segments, but does not guarantee that a center path follows a boundary ray. Whenever we truncate a center path, the radial prefix before the cut must be interior. This holds in a convex subset containing a neighborhood of $O$. In such a subset, for a candidate $p$ and radial endpoint $Bu_i$, $d_i\ge B$, it suffices to check $|Bu_i-p|\le B-z_i$.
+Call a tile closed if every parameter tuple fitting it excludes the obstruction. The geometric implication \texttt{Right.from\_last} takes a configuration in the final residual case to a catalog tile with parameters satisfying both $\mathrm{Params}$ and $\mathrm{Counter}$. It therefore suffices to close every catalog tile.
 
-\section{A common certificate calculation}
-For a support direction $w$, projection gives $r_i\ge1-d_i u_i\cdot w$. Choose a reference $A$ with $z_A>0$, $(r_A-1)/d_A\le H_A<1$, and write $D=u_i\cdot u_A$. Then
+The proof of \texttt{Cells.sound} in \texttt{CellSound.lean} uses induction on a subdivision tree. At a split the membership proof selects a child and the stamp check supplies both child checks. At a leaf \texttt{Cells.row} converts the successful calculation to closure for arbitrary real parameters. In the non-edge branch the base bounds supply an admissible test, and subsequent bounds eliminate the alternatives. The proof uses the tree membership and the inequalities themselves, so no density assumption about a sampling grid enters this step.
+
+The catalog splits into sixteen cases. In \texttt{Exact.lean}, applying the soundness implication to each corresponding stamp proves \texttt{scalar\_closed}. The implication \texttt{Right.exact\_of\_scalar} then rules out the residual case by contradiction. Together with the preceding reductions and the lower bound below this gives \texttt{exact\_four}.
+
+\section{Why three points can fail}
+The file \texttt{lower16.json} gives integer triples $(x_i,y_i,r_i)$ for sixteen disks. In a square the segment between two points is available, so intrinsic distance agrees with Euclidean distance. The checks in \texttt{Square.lean} establish pairwise intersection in the square and give four sites meeting the family.
+
+To exclude a triple of disks from having a common point let their centers be $a_i$ and put $q_i=\|a_i\|^2-r_i^2$. For nonnegative weights $w_i$ of positive sum $W$, a common point $p$ would satisfy
 \[
- r_i\ge 1+d_i\max(0,\sqrt{1-D^2}\sqrt{1-H_A^2}-|D|H_A). \tag{3}
+0\ge\sum_i w_i(\|p-a_i\|^2-r_i^2)
+=W\left\|p-\frac{\sum_i w_i a_i}{W}\right\|^2+
+\sum_i w_i q_i-\frac{\|\sum_i w_i a_i\|^2}{W}.
 \]
-Indeed, if the target ratio is below one, the permitted support arcs about the two directions have half-widths $90\ang$ plus the arcsines of the respective ratios. If the acute angle of the unoriented lines exceeds the sum of those arcsines, the arcs do not overlap on the long side and intersect in less than a semicircle on the short side. They cannot contain the three supports. A center at $O$ is handled by a candidate within unit distance.
+Consequently $\|\sum_i w_i a_i\|^2<W\sum_i w_i q_i$ certifies an impossible triple. The integer witnesses are checked via \texttt{Dual.lean}.
 
-If $d_A/(1+z_A)\le A_0$, put $Z=0$. Then
-\[
- r_i\ge\max(0,\sqrt{d_i^2-2A_0Dd_i+A_0^2}-A_0+Z),\qquad z_i\le A_0(1+D)-Z. \tag{4}
-\]
-For $z_i\le0$ the projected target disk contains zero. Otherwise projected intersection implies
-\[
- 1+D\ge (z_A+z_i)(1/d_A+1/d_i)-(z_A+z_i)^2/(2d_A d_i).
-\]
-At fixed $b=d_A/(1+z_A)\ge1$ the derivative of the first term involving $1/d_A$ is $(1-z_i)/(b(1+z_A)^2)$, and that of the remaining terms is
-$[1-(1-(1-z_i)^2/(1+z_A)^2)/(2b)]/d_i>0$.
-Lower $z_A$ to zero and enlarge $b$ to $A_0$ by inclusion. This gives intersection with the virtual disk of radius $A_0$ centered at $A_0u_A$. Alternatively if $d_A\le A_0$ and $z_A\ge Z>0$, the virtual disk of radius $A_0-Z$ contains the reference projection. In both cases distance and projection give (4).
+If three points hit all disks, assign each disk to one point hitting it. The case tree in \texttt{Tree.lean} forces some point to receive an impossible triple. This contradicts the preceding inequality. The square instance and the universal bound are combined in \texttt{Result.lean} and \texttt{Exact.lean}, with the final sharpness statement $\mathrm{Bound}(4)\land\neg\mathrm{Bound}(3)$ in the latter.
 
-For fixed sites $p_j$ in the certified convex region, on each direction box bound the nearest squared distance at radius $d$ by
-\[
- N(d)=d^2+\min_j(|p_j|^2-2d\,\underline{u\cdot p_j}).
-\]
-At a common radial cutoff $B$ verify $N(B)\le(B-\bar z)^2$ for farther centers, using $\bar z=\min(1,A_0(1+\bar D)-Z)$ where applicable. For nearer centers split at all changes of the lower envelope and at changes of hypotheses. On each resulting interval one common nonnegative radius bound $f$ must give $f^2\ge N$ at both ends, with subdivision allowed. This suffices because $f^2-d^2$ is concave: affine bounds have slope of magnitude at most one, minima preserve concavity, and the positive part of the norm-minus-constant in (4) gives an affine term minus a nonnegative multiple of a norm after squaring and subtracting $d^2$. At the zero junction the derivatives agree. Test separate bounds separately. All interval tests use outward bounds and sign checks before squaring.
+\section{Verification and provenance}
+Use the checked archive of version 2.0 and Lean 4.38.0-rc1. In the extracted directory, with the toolchain binaries on the search path, run
+\begin{verbatim}
+python check_names.py proof.ndjson
+leanchecker --from-export proof.ndjson
+leanchecker-paranoid --from-export proof.ndjson
+\end{verbatim}
+The first command inspects names and axioms. The next two replay the export using the same Lean distribution. The exported proof uses \texttt{propext}, \texttt{Quot.sound} and \texttt{Classical.choice}. Replay checks formal derivations. It does not certify the translation of the question into definitions or the informal exposition. This preprint has not been peer reviewed.
 
-Put $h_*=\min_{i\in\U}(r_i-1)/d_i$. For $h_*\in[l,u]$ use a minimizer as horizontal reference, $A_0=1/(1-u)$, $H_A=u$, $Z=0$, and also $r_i\ge\min(d_i,1+ld_i)$ and $r_i\ge d_i-1$. Sites are $(-a,0),(b,0),(c,\pm e)$. For a cosine interval $[x,w]$ use the lower sine magnitude $\sqrt{1-\max(x^2,w^2)}$ rounded down. The table in \file{angular/fallback.py} gives $l,u,B$ in thousandths and site coordinates in hundred-thousandths. For $R\ge4$, \file{interior/small.py} uses $B=4$ and \file{sites.txt} with all entries in hundred-thousandths, covering $h_*\le3/5$.
-\section{When the boundary is at least four units away}
-Only $h_*\ge3/5$ remains here. Use $O$ and three points on the circle of radius $s=5/2$. In this section numerical angles are in degrees. For $C\in\U$ put $z=z_C$. Since $d_C\ge(1+z)/(1-h_*)$, routing via the initial segment of length $\min(4,d_C)$ gives a covered arc about $u_C$ of half-width $W$ with
-\[
- s\cos W=\max\{z+(s^2-z^2)/8,\ z+(s^2-z^2)/(5(1+z))\}.
-\]
-Both expressions divided by $s$ are bounded above by the chord joining $(0,1/2)$ to $(1,53/80)$: the first has derivative at least $0.3$ and the second is convex. Concavity of cosine and substitution give
-$W\ge60\ang-11.5\ang z\ge48.5\ang$, and $W<60\ang$ implies $z>5/16$.
-
-Keep the closed component containing this arc. It is shorter than a semicircle by $u_C\cdot F(Y)\ge z$ on the disk. Choose a shortest retained arc, with side lengths $m\le n$ about its center direction $u$ and length $\ell=m+n$. If $\ell\ge120\ang$, three equally spaced sites work. Otherwise $W\le m<60\ang$ and $z>5/16$.
-
-For each other target $E$ of excess $a$ let $q$ be the angle from $u$ to its reversed direction $x$. The case $q=180\ang$ includes $C$ itself. We first have
-$q\ge66.4\ang-n$. Otherwise extend the arc opposite $x$ through $W\le\phi\le66.4\ang-q$. In (2), $h=\cos(q+\phi)>0.4$. Large crossings work since $sh>1$. For small ones,
-$s\cos W-z\le0.4(s+z)$ by the two formulas for $W$, so
-$s(\cos\phi-h)\le z(1+h)$, sufficient by (2). Closedness fills the exceptional directions, contradicting maximality of the component.
-
-On at least one side we have a stronger exclusion. Put
-\[
- b=\frac{s^2-z^2}{2(s\cos m-z)},\qquad
- \Phi=\arccos(s/b)-\arccos(s/4)\quad(b\ge4).
-\]
-If $b<4$, then $d_C\le b$, since a slightly longer visible prefix would increase the symmetric half-width. Applying (1) at $C$ gives $q\ge Q(a)=\arccos(1-(z+a)/4)$ on both sides. For $b\ge4$ claim that on one side all $x$ satisfy
-\[
- q\ge Q(a)=\min\{\arccos(1-(z+a)/b),\ \arccos(1-(z+a)/4)-\Phi\}.
-\]
-Otherwise select strict violations on both sides, still strict after increasing $m$ slightly to $m'<60\ang$, with parameters $b',\Phi'$. By (1) at $C$, $d_C>b'$. Equation (2) on both sides gives visible lengths strictly above $b'$ near $u$. A boundary point earlier on the ray would admit exterior points arbitrarily close, contradicting these bounds. Thus $V=b'u$ lies on the center path.
-For any circle point $p$ within $m'$ of $u$, the portion of $Vp$ outside radius four deviates in angle by at most $\Phi'$: for line distance $l\le s$ the deviation $\arccos(l/b')-\arccos(l/4)$ increases with $l$. At the first point $T$ of radius four, with deviation $t$, use the reference on the opposite side:
-\[
- 4(\cos t-\cos(q+t))\le4(1-\cos(q+\Phi'))<z+a.
-\]
-At $V$ the same linear inequality follows from the first violation. Thus on $VT$ the crossing guaranteed by (1) is radially farther out, first for ordinary directions and then by closure. The remainder lies inside radius four. Since $|V-p|\le b'-z$, this increases both half-widths to $m'$, a contradiction.
-
-For completeness,
-\[
- 3m+Q(a)\ge185.1\ang+11.5\ang a .
-\]
-For $b\ge4$, both terms defining $Q$ decrease at speed below three in $m$. For the first, with $D=z+a$, $T=s\cos m-z\ge1/4$, the squared speed is
-$Ds^2\sin^2m/[T(s^2-z^2-DT)]<9$,
-using $DT\le(s^2-z^2)/4$, $D\le2$, $z\le1$, $\sin^2m\le3/4$. For the second use $2s^2\sin60\ang/((s^2-1)\sqrt{1-s^2/16})<3$.
-Evaluate at $b=4$, or use the width estimate directly for $b<4$. This gives $180\ang-34.5\ang z+\arccos(1-(z+a)/4)$ as a lower bound. The last term increases in $a$ at least $45/\pi$ degrees per unit. At $a=0$ use concavity in $z$ and the endpoints $5/16,1$, with inverse cosines above $22\ang,41\ang$ respectively.
-
-About $-u$, take an open arc extending $245.1\ang-3m$ on the side of the actual centers corresponding to the stronger exclusion and $114.9\ang-n$ on the other. No retained component fits strictly inside: its center distance plus its outward half-width is at least the corresponding extent by the two exclusions. The total extent $360\ang-3m-n$ is at least $360\ang-2\ell$. Take a subarc of the latter length, its two endpoints and the midpoint of its complement. The other two open arcs each have length $\ell$, so neither can contain a retained closed component. This proves the interior case.
-
-\section{Testing a single gap}
-Assume $R<4$. Put the reversed support endpoints at $0,L=\pi-2\alpha$, with actual support directions $\pi,-2\alpha$ and $k=\sin\alpha$. The complementary lower sector $[\pi,2\pi-2\alpha]$ is visible to at least $1/k$ by (1) applied to the two supports. For $k\ge1/3$ try the clipped midpoint ray at length three, pairing each target with the support whose reversal is on the same side of the midpoint. In (2), $a=1$, $h=k$, $t\ge1/(1-k)$, which suffices for small crossings, and $3k\ge1$ handles large ones.
-
-For $k<1/3$ reflect if necessary so a chosen upper ray has angle $-2\alpha<j\le L/2$, visible length $R_j$. Take $0\le g\le L/2$, $G=\max(g,j)$, $s=\sec g$, and test $se_G$ clipped as above. Pair smaller target angles with support $\pi$, larger with $E$ at $-2\alpha$. Both $h$ are at least $m=-\cos(g+2\alpha)$. For $G=j$, large crossings work if $R_j(\cos g-m)\le2$. For $G=g>j$ the smaller-angle side is immediate. On the other side the center path crosses $te_g$ and then $ve_j$, $v\le R_j$. Project the intervening segment toward $e_{2g}$ and the last toward $E$:
-\[
- d(te_g,E)-r_E\ge1+t\cos g-2v\cos(g+\alpha)\cos(g-j-\alpha).
-\]
-Thus $R_j\max(0,\cos(g+\alpha)\cos(g-j-\alpha))\le1$ suffices. When $R<1/k$, approximate a nearest boundary point by exterior points on ordinary rays. Their visible lengths tend to $R$ by squeezing, necessarily from the upper sector.
-
-\subsection{Intermediate gaps: $0.13\le k\le1/4$}
-Use such a limiting $j$. Set $\beta=\max(\alpha,\arccos(1/R))$, $g=\beta-\alpha$, $c=\cos g$, $m=-\cos(\beta+\alpha)$. Then $s\le R$, $R\cos\beta\le1$ and $c-m=2\cos\alpha\cos\beta$, handling large crossings. For $g=0$ small misses are impossible. Otherwise put $w=1/R$. A small miss requires, by (2),
-\[
- u=\cos\phi>t_0+pz,\quad p=(1+m)c/(1-c),\quad t_0=m+p .
-\]
-For $d_C\ge R$ routing via $Ru_C$ also requires $u<cz+w(1-c^2z^2)/(2c)$, impossible when $2ct_0\ge w$ and $p\ge c$.
-For $d_C\le R$ and $h_*\ge H$, the nearer gap endpoint is within both $L/2$ and $L-g-\phi$, by checking the two sides of $G$. Projection gives
-\[
- (1+z)/d_C\le B=1-\max\{H,k,mu+\sin(\beta+\alpha)\sqrt{1-u^2}\}.
-\]
-A miss therefore requires $u<cz+(1-c^2z^2)B/(2c(1+z))$.
-
-Split at radii $1,2.9,3,3.2,3.4,3.7,4$. The respective thresholds are $0,.16,.205,.25,.30,.34$. Below threshold use the fallback table of Section 3. Otherwise \file{angular/sweep.py} bisects $(k,w)$, skipping cells entirely in $w\ge\cos\alpha$. Outward bounds $c_0,c_1,m_0$ give $m_0>-c_0$ and lower bounds $p_0,t_*$ for $p,t_0$. Either $t_*\ge1$ or $2c_0t_*\ge w_{\max}$. Subdivide $u\in[t_*,1]$. On $[l,b]$ bound $B$ above and put $Z=\min(1,(b-t_*)/p_0)$. The last upper bound for $u$ is separately convex in $z,c$ for nonnegative $B$ (negative $B$ is infeasible). Its four corner values on $[0,Z]\times[c_0,c_1]$ are at most $l$. This excludes the miss.
-\subsection{Two asymmetric caps: $1/4\le k<1/3$}
-Assume the assigned class has no common point. Use the following two sets of constants, with angles in degrees.
-\[
-\begin{array}{c|cccc}
- &k&g&R_0&\omega\\\hline
- \text{narrow}&[1/4,\sin15\ang]&58.5&3.4&32\\
- \text{wide}&[\sin15\ang,1/3]&60&1/\sin15\ang&30
-\end{array}
-\]
-Use the bisector as horizontal axis, so the supports point along $(-k,\pm\sqrt{1-k^2})$. We claim that $P$ contains
-\[
- K=\{p:p_x\ge-1/k,\ p\cdot e_\theta\le R_0\ (|\theta|\le\omega)\}.
-\]
-Indeed, in the previous angular coordinates $m=-\cos(g+2\alpha)$ and $2\cos g+m\ge1$. Thus $s\le2/(1-m)$ and (2) rules out small misses. For ordinary $j\ge g$, failure requires $R_j>2/(\cos g-m)$, exceeding $3.4$ or at least four respectively, and $q=90\ang-\alpha-j\le\omega$. For $j<g$ it requires
-$R_j\cos(g+\alpha)\cos(q-(90\ang-g))\ge1$.
-Here $\cos(g+\alpha)\le1/R_0$ and $90\ang-g\le\omega$. The corresponding half-plane cuts the ray by $R_j$. Reflect separately for the other half. On the lower arc (1) forces a crossing with first coordinate at most $-1/k$. Closure proves the claim.
-
-We also need $p'=(1/k,0)$. For the narrow case take ordinary $j$ approaching the bisector from below, $j\ge g$. Keep the actual smaller projection $m_j=-\cos(j+2\alpha)\ge m$. A miss forces $R_j>2/(\cos g-m_j)$, since a nonpositive denominator would already give success. Now $m_j\to k$ and the improved bound tends to $2/(\cos g-k)>4$. This proves visibility without assuming continuity of $R_j$. In the wide case $p'\in K$.
-
-Choose a disk $A$ in the gap missing $p'$. Write $U$ for its horizontal direction component, $z$ for its excess and $d$ for its center distance. Large crossings work at $s'=1/k$. A small crossing therefore satisfies
-\[
- t(U-k)\ge1+z,\quad t<(1/k-1)/(1+k)\le12/5,\quad
- U>2k/(1-k)+zk(1+k)/(1-k).
-\]
-In the wide case $d\ge s'$ would give a hit via $s'u_A$ since $U>1/2+kz$. Thus $d<s'$ and a miss requires
-\[
- \frac d{1+z}<\frac{s'^2-z^2}{2(s'U-z)(1+z)}\le\frac1{2kU}
-\]
-using $s'U>2$. In the narrow case put $b=3.4$. For $d\ge b$ the path via $bu_A$ and $(b,0)$ has length minus radius at most $z-2b+4+b\sqrt{2(1-U)}$, negative by $U\ge2/3+5z/12$ (decreasing upper bound, negative at zero). Thus $d<b$. By (2) the center is within $d-z-1-kt$ of $(t,0)$, whence $t\ge1+kt$ and
-\[
- U\ge k+1/t+\frac{t^2-(1+kt)^2}{2dt}
- \ge \tfrac14(1-1/b)+\tfrac{15t}{32b}+(1-1/(2b))/t\ge44/51.
-\]
-After replacing $d$ by $b$, the derivative in $k$ is $1-(1+kt)/b>0$ since $1+kt<1.8$. At $k=1/4$ the expression decreases up to $12/5$ since $2b-1>(15/16)(12/5)^2$. Going via $(b,0)$ costs at most another $0.6$ after reaching it. A miss gives
-\[
- d/(1+z)<\frac{b^2-(z+.6)^2}{2(bU-.6-z)(1+z)}\le5.6/(3.4U-.6)
-\]
-since $bU-.6>2$ and $d-z\ge1$.
-
-\paragraph{Certificate selection.}
-In the narrow case look for a disk with direction component $X\in[.65,1]$, distance at most four and excess at least $.65$. In the wide case use $[.65,.88]$ and $.8$. If found, use it as reference in (4) with $A_0=4$, $Z$ the corresponding threshold and $H_A=1-(1+Z)/4$. Otherwise use the missed disk, $Z=0$, the respective upper bound just proved for $A_0$, and $H_A=1-1/A_0$. In this latter case disks in the search range with center distance at most four have radius at least their distance minus the search threshold.
-
-Reflect the reference to have nonnegative second component. For target direction $(X,Y)$ use $D=XU+Y\sqrt{1-U^2}$ with signed $Y$ in (3)--(4), and also $r_i\ge1+d_i(\sqrt{1-k^2}|Y|-kX)$. The inradius of $K$ is at least three, or $3.4$ if $k\le.294$. Hence fallback covers $h_*\le.2$ or respectively $.3$. Otherwise add the corresponding lower bound $\min(d_i,1+h_*d_i)$ with the threshold substituted.
-
-In \file{angular/verify.py} the two tables specify a case index, intervals for $k,U$ and four sites, scaling all but the index by $10^{-6}$. Coverage is checked between successive $k$ endpoints, using $.86$ or the left endpoint bound $2k/(1-k)$ for the missed reference. For each direction box and sign the cutoff is bounded by the vertical cut and by $R_0$ divided by the maximum positive normal projection (one within the normal sector, otherwise $X\cos\omega+|Y|\sin\omega$), capped at twelve. A nonpositive projection imposes no cut. One can always use at least three. Sites have norm at most three, one at most one. Section 3 checks the entire family with fixed sites on each rectangle, splitting additionally at distance four. The two tables cover 30 and 111 parameter rectangles. This ends the argument for $k\ge.13$.
-
-\section{An exceptionally long gap}
-Suppose four points fail. Some class has no common point. Fix such a gap $I$, so $1<R<4$, $k<.13$. Return to the endpoint coordinates of Section 5, calling the supports $D,E$ respectively. Within $I$ a positive-excess target at angle $\theta$ satisfies
-\[
- r\ge1+d|\cos\theta|,\qquad (r-1)/d\ge k,
-\]
-where $d$ now denotes its center distance. Indeed use the two support projections and the nearer reversed endpoint. Put $h=\min_{i\in I\cap\U}(r_i-1)/d_i$, interpreting membership by direction. We first obtain a lower bound on $h$ from a certificate that would otherwise pierce the entire family.
-
-\subsection{A visible sector from an actual miss}
-Each row in \file{final/certified.txt} specifies $R\ge R_0\ge2.15$, $h\in[l,H]$ with $k\le h$, and four sites. When $R_0<3$ try $p_0=s_0e_{L/2}$, $s_0=2/(1-k)<R_0$ by the row bounds. Reflect a missed target to the right. Its crossing $Q=te_{L/2}$ with the path to $D$ has $t>s_0$, since $t\ge1/(1-k)$ and smaller crossings give $1+(1+k)t\ge s_0$. Use limits from ordinary rays when needed.
-
-Let $a$ be the initial direction from the interior point $p_0$ to $C$, and $\epsilon=d(p_0,C)-r>0$. Project from $p_0$ toward $Q$ and $O$:
-\[
- (t-s_0)a\cdot e_{L/2}\ge1+kt+\epsilon,\quad
- p_0\cdot a\le z-\epsilon .
-\]
-Thus $k<a\cdot e_{L/2}<1/s_0$. Direction monotonicity along the path from $p_0$ to $C$ gives $a=e_v$ to the right, $0<v\le\pi/6$, with $a\cdot e_{L/2}=\sin(v+\alpha)$. For the monotonicity assertion without (1), a path avoiding $O$ cannot sweep opposite directions: nonexpansion would force equality with the route via $O$, contradicting uniqueness. The repeated-ray argument still applies.
-
-At every visible crossing $T$ of the path to $D$ in the sweep $[\theta,\pi]$,
-\[
- (a+e_\pi)\cdot T\ge1+a\cdot p_0.
-\]
-For visible $p_0T$, project from $p_0$ and $O$ and add, gaining even $\epsilon$. Otherwise the subpath between $Q$ and $T$ is visible from $O$: an invisible open component would have visible ends on the same ray. Follow this subpath from $Q$ to the first intersection with $p_0T$. Up to the intersection it lies radially outside the segment, so the intersection is visible from $p_0$. Apply the inequality there and extend along the line to $T$, since $p_0$ lies strictly outside the half-plane. This argument applies first on ordinary rays with strict slack and then by limits.
-
-The supporting line is at distance
-\[
- \frac{1+s_0\sin(v+\alpha)}{2\sin(v/2)}
- \ge\frac{1+2\sin v}{2\sin(v/2)}
- \ge4\cos(\pi/12)>15/4 .
-\]
-If $d\ge2$, projection from $p_0$ to $2u_C$ gives
-$2\cos(\theta-v)>1+a\cdot p_0\ge1+2\sin v$, impossible for $\theta\ge\pi/3$ since the left side is at most $\cos v+\sqrt3\sin v$. If $d<2$ the direct direction cannot point upward since the ordinate of $p_0$ exceeds two. Combining with the lower sector, all directions except $[-2\alpha,\pi/3]$ are visible to $15/4$.
-
-\subsection{The low-ratio table}
-Take a minimizing reference for $h$ as vertical axis, writing directions $(Y,X)$. Its angle is $\pi/2+\delta$, where $-\arcsin H\le\delta\le\arcsin H-2\alpha$ by support projections. Apply (4) with $A_0=1/(1-H)$, $D=X$, $Z=0$. For $X\ge H$ also use $r_i\ge\min(d_i,1+ld_i)$ since the direction is inside $I$. A further lower bound is $1+d_i J_0$, $J_0=\max(0,|Y|\sqrt{1-H^2}-H|X|)$.
-
-For $R_0<3$, orient the horizontal axis clockwise from the reference. Exceptional directions relative to this axis lie in $[-\arcsin H,\pi/3+\arcsin H]$. Intersect the disk of radius $15/4$ with $w\cdot p\le R_0$ for each such unit direction $w$. This convex region lies in $P$. To bound the radial reach, if a target component is at most $a$ and the corresponding component of $w$ at least $b>a$, their dot product is at most $ab+\sqrt{(1-a^2)(1-b^2)}$. Use the two component bounds $-H,\cos(\pi/3+\arcsin H)$ and divide $R_0$ by the smaller dot-product bound, flooring the divisor at $.01$ and capping the result at $15/4$.
-
-For $R_0\ge3$ reflect horizontally so support directions are $(-\cos\lambda_1,-\sin\lambda_1)$ and $(\cos\lambda_2,-\sin\lambda_2)$, $\lambda_1+\lambda_2=2\alpha$, $\lambda_1\ge\alpha\ge\lambda_2$, $|\lambda_i|\le\arcsin H$. For $X,Y\ge0$ include $Y\sqrt{1-H^2}$ in the maximum defining $J_0$. For $X,Y\le0$ include
-$\min(.991|Y|-.13|X|,\sqrt{1-H^2}|Y|+H|X|)$.
-For nonnegative $\lambda_2$ use $k<.13$; for negative $\lambda_2$ minimize $|Y|\cos\lambda_2+X\sin\lambda_2$ at an endpoint by concavity.
-
-Start with cutoff $R_0$. For $X<-H$ and $R_0<b=15/4$ extend to $b$ if
-\[
- fR_0b\le w+\sqrt{(R_0^2-w)(b^2-w)},
-\]
-where $w$ is the maximum squared site norm and $f$ bounds the dot product with any direction outside the lower sector (all have vertical component at least $-H$). Indeed, before entering radius $R_0$ the deviation of a segment to a site is at most $\arccos(\sqrt w/b)-\arccos(\sqrt w/R_0)$ by the line-distance calculation of Section 4. The segment remains in the visible sector.
-
-The 23 rows, scaled by $10^{-4}$, are checked by \file{final/walls.py} as in Section 3, bisecting $X$ for each sign of $Y$ with square roots enclosed at scale $10^{-12}$. In a counterexample this leaves $h\ge H_0$ with the following successive left endpoints for $R$ (the last row runs to four).
-\[
-\begin{array}{c|rrrrrrrr}
- R&1&2.15&2.28&2.45&2.65&2.85&3&3.1\\
- H_0&0&.04&.08&.15&.21&.26&.29&.31\\
- R&3.2&3.3&3.4&3.5&3.6&3.7&3.8&3.9\\
- H_0&.33&.35&.37&.39&.40&.41&.42&.44
-\end{array}
-\]
-\section{A common point in the remaining gap}
-Choose the nearest limiting ray $j$ as in Section 5 and set $J=Re_j=(A,B)$. We have $-2\alpha\le j\le L/2$. Let $C_j=\cos j$, $S_j=\sin j$. Seek $p=se_g=(x,y)$ with $j\le g\le\pi/2$, $0<g<L$, and $1<s<R$ except in analytic boundary cases. Put $c=x/s$, $f=y/s$. We call smaller target angles right and larger ones left. Their crossings $Q=te_g$ satisfy
-\[
- d(C,Q)\le r-1-ct\quad\text{(right)},\qquad
- d(C,Q)\le r-1+ct\quad\text{(left)}.
-\]
-For the left target the path continues via $v_0e_j$, $0\le v_0\le R$, to $E$. Thus
-\[
- d(Q,E)-r_E\ge 1+|Q-v_0e_j|-v_0\cos(j+2\alpha)
- \ge 1+|Q-J|-R . \tag{5}
-\]
-These are limiting inequalities. We need no assertion that visibility stops at $J$ itself.
-
-\subsection{Large crossings}
-First let $j\ge0$. On the right, $t\le s$ works if $s-x\le2$ by $t(1-c)\ge1+z$. Large crossings work if $x\ge1$. Otherwise a miss with $t>s$ forces the direction $a$ from $p$ to $C$ to satisfy
-\[
- (t-s)a\cdot e_g>1+ct,\qquad p\cdot a<z .
-\]
-Thus the angle of $a$ is in $(0,2g)$. Reflect it about $g$ if necessary to obtain $v\in[0,g]$. This preserves $p\cdot a$ and can only increase its projections on $\theta,j$.
-
-If $\theta\ge j$, project from $p$ to the center prefix of length $b=\min(d,R)$:
-\[
- p\cdot e_v+b(1-\cos(\theta-v))<z.
-\]
-Put $\rho_j=\min(R,2/(1-C_j))$, with $\rho_0=R$. Since $d\ge(1+z)/(1-\cos\theta)$, for $v\le j$ the second term is at least $z\rho_j(1-\cos(j-v))$ by monotonicity of the half-angle sine ratio. For $v\ge j$ the first term is at least $p\cdot e_j$. Thus it suffices that
-$p\cdot e_v+\rho_j(1-\cos(j-v))\ge1$ on $[0,j]$. Either test suffices by expansion or projection:
-\[
- (y\ge\rho_j S_j,\ x\ge1-\rho_j(1-C_j))
- \quad\text{or}\quad |p-\rho_j e_j|\le\rho_j-1 . \tag{6}
-\]
-For $\theta\le j$ the path from $C$ to $D$ goes through $v_0e_j$ at distance at most $r-1-v_0 C_j$ from $C$. Project from $p$ there. A miss requires
-\[
- R(\cos(j-v)-C_j)>1+p\cdot e_v. \tag{7}
-\]
-For $\rho_j=R$, either test in (6) rules this out: use $y\ge B$ or $|J-p|\le R-1\le1+A$.
-
-On the left put
-\[
- V=(y\sqrt{s^2-1}-x)/s^2,\qquad W=(x\sqrt{s^2-1}+y)/s^2 .
-\]
-The unit vector $w=(-V,W)$ satisfies $p\cdot w=1$. Project the intermediate segment onto $w$ and the tail toward $E$. This gives
-$d(Q,E)-r_E\ge1+t/s-v_0(\cos(j+2\alpha)-VC_j+WS_j)$.
-Thus the check for large crossings is
-\[
- R((1-V)C_j+WS_j)\le2. \tag{8}
-\]
-
-\subsection{Small crossings and a quadratic test}
-For a left miss with $t<s$, if $d<R$ put $Z=C$, $d_0=d$, $z_0=z$. Otherwise let $Z$ be the first point of the path from $Q$ to $C$ at distance $R$ from $O$, and set $d_0=R$, $r_0=r-d(C,Z)$, $z_0=d_0-r_0\ge z$. In both cases $r_0=d_0-z_0$. We do not bound the new excess by one. All of $p,Q,Z$ are in the visible disk. It suffices that $|p-Z|\le r_0$.
-
-Let $U=Z\cdot e_g/d_0$. For any lower bound $m(t)$ on $d(Q,E)-r_E$,
-\[
- |Q-Z|\le d_0-z_0-m,\qquad t\ge z_0+m,\qquad tU\ge z_0+m .
-\]
-Use $1-ct$ or (5). For $0\le m\le t-z_0$, squaring yields
-$2d_0tU\ge t^2+2d_0(z_0+m)-(z_0+m)^2$.
-Subtracting the desired squared-distance inequality after scaling it by $t/s$, it suffices to have
-\[
- m(2d_0-m)-t(s-t)+z_0(2d_0-z_0)(1-t/s)-2z_0m\ge0. \tag{9}
-\]
-Suppose for a constant $D>0$
-\[
- m(t)(2D-m(t))\ge t(s-t)\quad(0\le t\le s). \tag{10}
-\]
-This implies $m\ge0$. For near centers with $d\ge D+z$ absorb the last term in the first. For far centers it suffices that $D\le R$: (9) is concave in $z_0$, with endpoints zero and $t-m$ for the parameter interval. At zero use (10), and at $t-m$ the expression equals $t(s-z_0)(2R-s-z_0)/s\ge0$.
-
-On a box let $Z_1$ bound $R$ above and $P_1\le Z_1$ bound $Z_1\cos(g-j)$ above. By the triangle inequality (5) permits
-$m=1+\sqrt{Z_1^2+t^2-2tP_1}-Z_1$. Put $K=2(D+Z_1-1)$ and $N=2P_1-s$. A sufficient test for (10) is
-\[
- K\ge |N|,\qquad
- \sqrt{(K^2-N^2)(Z_1^2-P_1^2)}+NP_1
- \ge Z_1^2+(Z_1-1)(2D+Z_1-1). \tag{11}
-\]
-Indeed the square root bounds $K\sqrt{(t-P_1)^2+Z_1^2-P_1^2}+N(t-P_1)$ from below by Cauchy--Schwarz. With $D=\min(\underline R,1/(1-H_0))$ this handles both cases since $d\ge(1+z)/(1-H_0)$.
-
-\subsection{Angular pruning}
-A miss requires $t+m(t)<s$ for each lower bound, by routing through $Q$. Using $1-ct$ and $t(U+c)\ge1+z_0$ gives
-\[
- U\ge(1-c)(1+z_0)/(s-1)-c. \tag{12}
-\]
-For the radical bound, if $N_0=s-1+Z_1>P_1$, squaring gives $t<T_*=(N_0^2-Z_1^2)/(2(N_0-P_1))$. Use an upper bound $T$ (the root is nondecreasing in $N_0$ by differentiation). For $T\le\min(s,P_1)$, $m$ decreases and $t+m$ is nondecreasing, so $m(t)\ge m(T)\ge s-T$ and $U\ge(s+z_0)/T-1$. For $P_1<T\le s$ use $U\ge(z_0+1+\sqrt{Z_1^2-P_1^2}-Z_1)/T$. In all cases use $U\ge(z_0+1-s)/s$. At least one affine intercept must be nonnegative: it establishes $U\ge0$ before division by a larger denominator in any bound with negative numerator.
-
-Far centers pass (11) with $D=\underline R$ or one affine bound has intercept at least $s/(2R)$ and slope at least $1/s$. This implies $U\ge z_0/s+(s^2-z_0^2)/(2Rs)$ as needed.
-
-For near centers let $X=cU-f\sqrt{1-U^2}$, $Y=fU+c\sqrt{1-U^2}$, $q=XC_j+YS_j$. Use the following upper bounds on $(1+z)/d$, taking their minimum $b$:
-\[
- 1-\max(H_0,|X|),\qquad 2(R(1+q)-1-z)/(2R-1-z). \tag{13}
-\]
-The latter follows by squaring $|C-J|\le d(C,v_0e_j)+R-v_0\le d-z-1+R$. If $Y(1+z)\ge Bb$, so $dY\ge B$, also use
-\[
- 2(A-1-z+Rq)(1+z)/(R^2-(A-1-z)^2) \tag{14}
-\]
-for positive denominator. Indeed $|C-ve_j|-vC_j$ is convex with nonpositive left derivative at $R$ since the vertical component of $J-C$ is nonpositive. Thus $|C-J|\le d-z-1+A$. Square and rearrange.
-
-If $b\le0$ there is no target. Given a certified $D$ for (11), $1+z\ge(D+z)b$ implies $d\ge D+z$. Without such a test take $D=\bar R$, when the same inequality excludes a near center. Otherwise verify
-\[
- 2(sU-z)(1+z)\ge(s^2-z^2)b. \tag{15}
-\]
-This implies $|C-p|\le d-z$. In each $(U,z)$ subbox bound $z$ by the affine tests and use a common upper bound on $b$ and a lower bound on $U$. The difference in (15) is concave in $z$ since $b\le1$, so check the endpoints. In testing $1+z\ge(D+z)b$ the lower endpoint suffices.
-
-\subsection{Edges of parameter space}
-For $j\le0$ take $s=\sqrt R$, $g=\arccos(1/s)$, $x=1$, $y=\sqrt{R-1}$. Right crossings work directly. For large left crossings the actual projection requires
-$R(\cos(j+2\alpha)+\cos(2g-j))\le2$, true since $2g\le2g-j\le2\pi/3+2\alpha<\pi$. For small ones use (11) with $Z_1=R,P_1=\sqrt R,D=\min(R,1/(1-H_0))$. Squaring reduces to
-$4D(D+R-1)-R^2-R+1\ge0$ (the residual is $(R-1)(K+1)>0$). Check endpoints with $D\ge1$ up to three and $D\ge4/3$ thereafter.
-
-For $j\ge0$, $R\le1.4$ take $s=R$, $g=\max(j,\arccos(1/R))$. When $g=j$, $t\le s$; otherwise $x=1$ and (8) follows from $2(C_j+\sqrt{R^2-1}S_j)/R\le2$. For both small cases use $m=1-t/R$. With $D=1$ the difference in (10) is $1-Rt+t^2(1-1/R^2)$, decreasing to zero.
-
-For $j\ge0$ and $R(1+3C_j)\le4$ use $g=j$, $s=\min(R,2/(1+C_j))$. We have $t\ge1/(1+C_j)$ and $1+(1-C_j)t\ge s$. If clipped, this suffices. Otherwise $t(1/s+C_j)\le2$ gives the large case.
-
-Finally for $j\ge0$, $R(1-C_j)\ge1.8$ outside the preceding case, $R>2.35$, $C_j\le.55$. Take $g=\pi/2$, $s=2$ up to $R=3.8$ and $2.1$ thereafter. The left side of (8) is at most $R\sqrt{2-2\sqrt{1-1/s^2}}<2$. For $\theta\ge j$ the second test in (6) follows from
-$sS_j\ge1+(s^2-1)(1-C_j)/3.6\ge1+(s^2-1)/(2\rho_j)$ by concavity and the endpoints $0,.55$. For $\theta\le j$ a miss implies $\sin v<1/s$ so the left side of (7) minus $p\cdot e_v$ is at most $(R-s)\sin v\le1$. For small crossings use $m=1$. At $s=2$ this suffices directly. At $2.1$ a miss forces $t<1.1$, $z_0<.1$, $U\ge1/1.1$, $d_0\ge1/(1-.42)$, contradicting $U<z_0/s+(s^2-z_0^2)/(2d_0s)$.
-
-\subsection{Closing the remaining boxes}
-The parameter is $(R,\sin(j/2))$ with second coordinate in $[0,.707106782]$. The 16 strips use the table of Section 6. Outside the analytic cases $\rho_j=R$. Each nonanalytic box supplies fixed coordinates $p$ with $x\ge0,y>0,1<s<R,g\ge j,s-x\le2$. The script \file{final/replay.py} checks coverage of each strip, (6) when needed, (8), and the quadratic or angular tests. It encloses radicals by integer square roots, using outward bounds for trigonometric values from the half angle. The 1,404 boxes comprise 40 analytic boxes, 149 direct quadratic tests, 161 empty angular ranges and 1,054 angular tests with 110,706 subboxes. The search code is unnecessary for acceptance. Thus each gap either has a common point for its assigned disks or yields four sites for the family. This concludes the proposed upper bound.
-
-\section{Lower bound and reproduction}
-Take the sixteen integer triples $(x,y,r)$ in \file{lower/lower16.json} inside $[-10^{46},10^{46}]^2$. All disks lie entirely inside the square. Each pair satisfies $(r-s)^2<l\le(r+s)^2$ for squared center distance $l$, hence intersects without containment.
-
-For a point meeting at least two disks, their common intersection contains a pair of boundary circles meeting there or elsewhere in the intersection. Indeed a singleton intersection needs two active boundaries. Otherwise strict convexity gives interior. The connected boundary of the intersection is covered by finitely many closed circle portions. If none overlap, just one circle contributes and the boundary, homeomorphic to a circle, must equal that circle. This would give containment. A point hitting only one disk can also move to a pair intersection without losing it.
-
-For centers $X,X+w$ and $l=|w|^2$, put $a=l+r^2-s^2$, $b=4lr^2-a^2$. The candidates are $X+(aw\pm\sqrt b\,Jw)/(2l)$ with $J$ a quarter-turn. Determine signs of integer expressions $A+B\sqrt b$ by sign separation and squaring. The 140 distinct masks give no union of three covering all sixteen disks. Four sites work, namely $10^{27}$ times $(0,0),(3,0),(-1.5,\pm2.6)$. This verifies necessity independently of the upper bound.
-
-Run \file{python -B check.py} in the accompanying archive with Python 3.10 or later. The additional checks in \file{tools/} document an earlier table, not needed for the main result. No search or network access is required. The program does not check the geometric proofs or their correspondence with the inequalities.
-
-\paragraph{Research contributions and disclosure.}
-The author directed the project, collected relevant papers, participated in selecting approaches and performed preliminary manual checks. OpenAI GPT models in Codex were used extensively for mathematical exploration, derivation of arguments, construction of examples, programming, computational checks, preliminary critique, translation and writing. The reported numerical checks are executions of the supplied algorithms. Model-based critique is not independent human review. The result remains a candidate proof.
+The author directed the project, gathered literature, participated in selecting approaches and performed preliminary manual checks. OpenAI GPT models contributed substantially to proof discovery, computational experiments, formalization, review and writing. Gemini models assisted with parts of the formalization. The formal proof and reproduction instructions accompany this text.
 \begin{thebibliography}{9}
 \bibitem{bose} P. Bose, P. Carmi and T. C. Shermer. Piercing pairwise intersecting geodesic disks. \emph{Computational Geometry}. \href{https://doi.org/10.1016/j.comgeo.2021.101774}{doi:10.1016/j.comgeo.2021.101774}.
 \bibitem{five} A. K. Abu-Affash, P. Carmi and M. Maman. Piercing pairwise intersecting geodesic disks by five points. \emph{Computational Geometry}. \href{https://arxiv.org/abs/2112.05962}{arXiv:2112.05962}. \href{https://doi.org/10.1016/j.comgeo.2022.101947}{doi:10.1016/j.comgeo.2022.101947}.
