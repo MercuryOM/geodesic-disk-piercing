@@ -1,0 +1,16 @@
+0 boxes 491 angles 14868 gaps 0
+1 boxes 105 angles 27719 gaps 0
+2 boxes 239 angles 63981 gaps 0
+3 boxes 229 angles 48517 gaps 0
+4 boxes 225 angles 42029 gaps 0
+5 boxes 145 angles 22392 gaps 0
+6 boxes 101 angles 9450 gaps 0
+7 boxes 101 angles 9846 gaps 0
+8 boxes 105 angles 10400 gaps 0
+9 boxes 111 angles 9699 gaps 0
+10 boxes 113 angles 9579 gaps 0
+11 boxes 117 angles 7580 gaps 0
+12 boxes 143 angles 11197 gaps 0
+13 boxes 171 angles 17211 gaps 0
+14 boxes 193 angles 19910 gaps 0
+15 boxes 203 angles 14274 gaps 0
