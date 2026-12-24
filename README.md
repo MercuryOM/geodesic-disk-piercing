@@ -6,6 +6,12 @@ Four points always suffice for a pairwise intersecting family of closed geodesic
 
 [English preprint](paper.pdf) · [Expanded theorem statements](Lean/Statement.lean) · [Final proof](Lean/Exact.lean) · [Checked archive](https://github.com/MercuryOM/geodesic-disk-piercing/releases/download/v2.0/Piercing-Four-Checked.zip)
 
+[Cite the v2 preprint · DOI 10.5281/zenodo.25567087](https://doi.org/10.5281/zenodo.25567087) · [Zenodo archive](https://zenodo.org/records/25567087)
+
+## The four-point piercing problem
+
+The exact piercing number (transversal number) for pairwise intersecting geodesic disks of arbitrary radii in a simple polygon is **4**. This improves the [five-point upper bound of Abu-Affash, Carmi and Maman](https://doi.org/10.1016/j.comgeo.2022.101947). A 16-disk example shows sharpness. The [unit geodesic disk problem](https://doi.org/10.1016/j.comgeo.2025.102209) has a different bound.
+
 **Correction.** Version 1 has a sign error in Section 5. The affected proof and certificates have been replaced. The conclusion and the 16-disk example are unchanged. See [revision note](CHANGES.md). The old materials remain in the [v1.0 tag](https://github.com/MercuryOM/geodesic-disk-piercing/tree/v1.0) for historical reference.
 
 ## Inspect and replay
