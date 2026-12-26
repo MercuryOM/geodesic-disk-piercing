@@ -2,7 +2,7 @@
 
 **Yutong Ai** · Discrete geometry · Preprint and verification software · Not peer reviewed
 
-[Read the preprint](https://doi.org/10.5281/zenodo.25567087)   ·   [Verification guide (PDF)](verification/Verification-Guide.pdf)   ·   [Download the verification files](https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/verification-1.0.0)
+[Read the preprint](https://doi.org/10.5281/zenodo.25567087)   ·   [Verification guide (PDF)](verification/Verification-Guide.pdf)   ·   [Zenodo software DOI](https://doi.org/10.5281/zenodo.25652271)   ·   [Download the verification files](https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/verification-1.0.0)
 
 Inside a simple polygon, measure distance by the shortest path that stays in the polygon. If every two closed geodesic disks intersect, **four points always suffice** to meet all of them. Three points can fail even in a square. The disks may have different radii, and the upper bound extends to infinite families.
 
@@ -25,7 +25,7 @@ For sharpness, a sixteen-disk instance has 240 pairwise circle crossings. The be
 
 ## Which version should I use?
 
-- **Verification software 1.0.0** contains the simplified proof, updated local constructions and coverage tests. Use the [verification directory](verification/) for this argument. Cite the [fixed release](https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/verification-1.0.0) when identifying the software.
+- **Verification software 1.0.0** contains the simplified proof, updated local constructions and coverage tests. Use the [verification directory](verification/) for this argument. Cite the [versioned software archive](https://doi.org/10.5281/zenodo.25652271) when identifying the software.
 - **Preprint v2.0** is the earlier [English outline](paper.pdf) and [formalization](Lean/). The [v2 release](https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/v2.0) and [Zenodo record](https://doi.org/10.5281/zenodo.25567087) remain available. Software version numbers are independent of preprint versions.
 - **Preprint v1.0** has a sign error in Section 5. The affected proof and certificates were replaced in v2. See the [correction](CHANGES.md). The theorem and sixteen-disk lower bound are unchanged.
 
