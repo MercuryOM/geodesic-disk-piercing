@@ -1,0 +1,38 @@
+Third-party materials
+
+These notices accompany the Lean declaration exports. The exports contain
+elaborated declarations from a transitive dependency closure. They are
+generated representations, not copies of the full upstream source trees.
+No toolchain executables or compiled library caches are bundled.
+The list below conservatively includes all pinned build dependencies.
+Each upstream project retains its own rights and terms.
+
+Lean | Apache-2.0 | Lean-LICENSE.txt
+https://github.com/leanprover/lean4/tree/4b0b4e960f459d46bcc702df65fcda065cba602f
+
+mathlib | Apache-2.0 | mathlib-LICENSE.txt
+https://github.com/leanprover-community/mathlib4/tree/c27054354a5b5b5c99b64672e14ffaab7d8ba28b
+
+plausible | Apache-2.0 | plausible-LICENSE.txt
+https://github.com/leanprover-community/plausible/tree/b6d76426a778d5a133956ce483e1f182583dd974
+
+LeanSearchClient | Apache-2.0 | LeanSearchClient-LICENSE.txt
+https://github.com/leanprover-community/LeanSearchClient/tree/fe9ef9afdd6d2b6ac9d7923d4a9c7f3c217fb830
+
+importGraph | Apache-2.0 | importGraph-LICENSE.txt
+https://github.com/leanprover-community/import-graph/tree/5367cb7fd6fc27cccab7924403700b02f1b04304
+
+proofwidgets | Apache-2.0 | proofwidgets-LICENSE.txt
+https://github.com/leanprover-community/ProofWidgets4/tree/a4e31287812b336da4157acba693ada59c2db9f8
+
+aesop | Apache-2.0 | aesop-LICENSE.txt
+https://github.com/leanprover-community/aesop/tree/81b3292c3757f0e7ba906c9ddfd36aa22f6bccd6
+
+Qq | Apache-2.0 | Qq-LICENSE.txt
+https://github.com/leanprover-community/quote4/tree/4169ba6aae5abe976d4bebcbc72b1c5172e10cec
+
+batteries | Apache-2.0 | batteries-LICENSE.txt
+https://github.com/leanprover-community/batteries/tree/8002ef06ee5effdaac88429206cffe6a99bd5bfc
+
+Cli | MIT | Cli-LICENSE.txt
+https://github.com/leanprover/lean4-cli/tree/9fa0fa47ad078749f0fb4d8de1ba707bf5bdda01

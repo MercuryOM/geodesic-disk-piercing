@@ -1,0 +1,15 @@
+Verification software 1.0.0
+Four points suffice to pierce pairwise intersecting geodesic disks in a simple polygon
+
+Copyright 2026 Yutong Ai. All rights reserved in the author's original material.
+Access is provided for inspection and verification. No open-source license
+is granted for the author's original contributions. Third-party components
+retain their own terms. See third-party/ATTRIBUTION.txt in the Lean archives
+for upstream revision identifiers and the accompanying license texts.
+
+Yutong Ai selected the problem, directed the project, developed and assessed
+arguments with AI assistance, and led the simplification and verification.
+OpenAI GPT models contributed substantially to proofs, computations, code,
+review, exposition and diagrams. Google Gemini assisted primarily with Lean
+formalization. The author is responsible for this material. This software
+release does not represent independent peer review.

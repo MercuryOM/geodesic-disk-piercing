@@ -1,0 +1,43 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=21mm,bottom=20mm]{geometry}
+\usepackage{amsmath,xcolor,booktabs}
+\definecolor{pine}{HTML}{006659}
+\definecolor{navy}{HTML}{192F42}
+\definecolor{pale}{HTML}{EDF5F3}
+\usepackage[colorlinks,urlcolor=pine,pdftitle={Four points for geodesic disks | Verification guide},pdfauthor={Yutong Ai}]{hyperref}
+\pagestyle{empty}\setlength{\parindent}{0pt}\linespread{1.08}\setlength{\parskip}{6pt}\raggedright
+\newcommand{\sect}[2]{\par\vspace{11pt}{\large\bfseries\color{pine}#1\quad #2}\par}
+\newcommand{\cmd}[1]{\par\begingroup\setlength{\fboxsep}{7pt}\colorbox{pale}{\parbox{\dimexpr\linewidth-14pt\relax}{\ttfamily\small #1}}\par\endgroup}
+\newcommand{\file}[1]{\texttt{#1}}
+\begin{document}\color{navy}
+{\bfseries\small\color{pine}VERIFICATION GUIDE \hfill SOFTWARE 1.0.0}\par
+{\color{pine}\rule{\linewidth}{1pt}}\par\vspace{5pt}
+{\bfseries\LARGE Four points for geodesic disks}\par
+{ Yutong Ai \hfill \href{https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/verification-1.0.0}{Download the verification files}}\par
+\vspace{4pt}
+For closed geodesic disks of arbitrary nonnegative radii in a filled simple polygon, pairwise intersection guarantees a piercing set of size at most four. A family of sixteen disks in a square needs four. The software checks a simplified proof of the result in the \href{https://doi.org/10.5281/zenodo.25567087}{version 2 preprint}. The preprint and the software have separate version numbers.
+\sect{01}{Check the finite computations}
+Extract \file{Arithmetic-Checks.zip}. In the extracted directory run the following commands with Python 3.11 or later. No extra packages are needed. Leave assertions enabled.
+\cmd{python verify.py\\python constants.py}
+Expect 144 near pieces, 12 empty edges and 120 far pieces. For the lower bound, the best union of three masks hits 15 disks. A second test rules out a three-coloring using 80 forbidden triples. The constants script checks selected inequalities. These programs rely on the geometric reductions.
+\sect{02}{Replay the finite theorem}
+Extract \file{Lean-Checked.zip}. Use the matching Lean 4.38.0-rc1 distribution. Replace the sample path below with its \file{bin} directory. Run from the directory containing \file{replay.py}.
+\cmd{python replay.py "/path/to/lean/bin"}
+The script verifies the manifest and runs \file{leanchecker}, \file{con-ron} and \file{con-leche}. The latter two compare the solution with a separate challenge. Check for successful exits and confirmation that \file{DCG.answer} is justified. Replay needs no Mathlib cache. The export has 38,426 solution declarations.
+\sect{03}{Read the statement and inspect the proof}
+Extract \file{Lean-Source.zip}. Open the following files under \file{solution/}.
+{\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lp{99mm}@{}}
+\toprule
+\file{Problem.lean} & The region, polygonal paths, closed balls and finite bound.\\
+\file{MetricBridge.lean} & Relates polygonal paths to the intrinsic metric, including equality.\\
+\file{Mixed.lean} & The simplified upper bound and its local constructions.\\
+\file{Witness.lean}, \file{Necessary.lean} & The square example and the necessity of four points.\\
+\file{Answer.lean} & For each natural $k$, the universal finite bound holds iff $k\ge4$.\\
+\file{Arbitrary.lean} & Separate extension to arbitrary families, outside the finite export.\\\bottomrule
+\end{tabular}}\par
+Keep \file{comparison/} off the solution import path. See the source README for the rebuild procedure. The formal checks concern these declarations. They do not certify every diagram, calculation or interpretation in the mathematical exposition.
+\vfill{\color{pine}\rule{\linewidth}{.6pt}}\par{\small\href{https://github.com/MercuryOM/geodesic-disk-piercing/tree/verification-1.0.0/verification}{Browse the pinned source}\hfill\texttt{DCG.answer}\quad$\vert$\quad Lean 4.38.0-rc1}\end{document}
+
+
+

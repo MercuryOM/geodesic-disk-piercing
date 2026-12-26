@@ -1,35 +1,36 @@
-# Four Points Suffice to Pierce Pairwise Intersecting Geodesic Disks in a Simple Polygon
+# Four points suffice to pierce pairwise intersecting geodesic disks in a simple polygon
 
-**MercuryOM · v2.0 · 23 December 2026 · Preprint with a Lean 4 proof · Not peer reviewed**
+**Yutong Ai** · Discrete geometry · Preprint and verification software · Not peer reviewed
 
-Four points always suffice for a pairwise intersecting family of closed geodesic disks of arbitrary nonnegative radii in a simple polygon. Three can fail even in a square. The upper bound allows infinite families and boundary points.
+[Read the preprint](https://doi.org/10.5281/zenodo.25567087)   ·   [Verification guide (PDF)](verification/Verification-Guide.pdf)   ·   [Download the verification files](https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/verification-1.0.0)
 
-[English preprint](paper.pdf) · [Expanded theorem statements](Lean/Statement.lean) · [Final proof](Lean/Exact.lean) · [Checked archive](https://github.com/MercuryOM/geodesic-disk-piercing/releases/download/v2.0/Piercing-Four-Checked.zip)
+Inside a simple polygon, measure distance by the shortest path that stays in the polygon. If every two closed geodesic disks intersect, **four points always suffice** to meet all of them. Three points can fail even in a square. The disks may have different radii, and the upper bound extends to infinite families.
 
-[Cite the v2 preprint · DOI 10.5281/zenodo.25567087](https://doi.org/10.5281/zenodo.25567087) · [Zenodo archive](https://zenodo.org/records/25567087)
+## Check the result
 
-## The four-point piercing problem
+| Goal | Start here | What to look for |
+|---|---|---|
+| Read the precise problem | [Problem.lean](verification/solution/Problem.lean) and [Answer.lean](verification/solution/Answer.lean) | The finite universal bound holds exactly for integers k ≥ 4. |
+| Check the numerical certificates | [Arithmetic-Checks.zip](https://github.com/MercuryOM/geodesic-disk-piercing/releases/download/verification-1.0.0/Arithmetic-Checks.zip) | Extract and run `python verify.py` and `python constants.py` with Python 3.11+. |
+| Replay the formal proof | [Lean-Checked.zip](https://github.com/MercuryOM/geodesic-disk-piercing/releases/download/verification-1.0.0/Lean-Checked.zip) | Includes both exports. Use Lean 4.38.0-rc1 and the [replay instructions](verification/README.md). |
+| Study or rebuild the proof | [Lean-Source.zip](https://github.com/MercuryOM/geodesic-disk-piercing/releases/download/verification-1.0.0/Lean-Source.zip) | See the [module map and build requirements](verification/README.md). |
 
-The exact piercing number (transversal number) for pairwise intersecting geodesic disks of arbitrary radii in a simple polygon is **4**. This improves the [five-point upper bound of Abu-Affash, Carmi and Maman](https://doi.org/10.1016/j.comgeo.2022.101947). A 16-disk example shows sharpness. The [unit geodesic disk problem](https://doi.org/10.1016/j.comgeo.2025.102209) has a different bound.
+The finite export checks `DCG.answer`. [Arbitrary.lean](verification/solution/Arbitrary.lean) gives the separate corollary for arbitrary families. The arithmetic scripts cover finite comparisons. The reductions from geometry to those comparisons require proof.
 
-**Correction.** Version 1 has a sign error in Section 5. The affected proof and certificates have been replaced. The conclusion and the 16-disk example are unchanged. See [revision note](CHANGES.md). The old materials remain in the [v1.0 tag](https://github.com/MercuryOM/geodesic-disk-piercing/tree/v1.0) for historical reference.
+## The geometric idea
 
-## Inspect and replay
+The [previous general upper bound](https://doi.org/10.1016/j.comgeo.2022.101947) was five. Start with the center of a smallest disk meeting every disk. Three supporting directions divide the disks missed by the center into groups. A common point for each group would finish the proof. When a group has no such point, its disks constrain which parts of the polygon are visible. Those constraints allow the four points to be placed afresh.
 
-The PDF outlines the argument. The complete proof is in the 295 Lean modules. Start with Piercing.polygon_four and Piercing.square_witness in Statement.lean. The combined statement is Piercing.sharp in Exact.lean. The repaired estimate is Cap.corrected in ProjectionSign.lean. The catalog proof is in Exact.lean and CellSound.lean.
+For sharpness, a sixteen-disk instance has 240 pairwise circle crossings. The best three crossing points hit only fifteen disks. A separate weighted argument certifies the same lower bound in Lean. This problem differs from the [equal-radius case](https://doi.org/10.1016/j.comgeo.2025.102209).
 
-Extract Piercing-Four-Checked.zip from the release. Use Python 3.11+ and the binaries of Lean 4.38.0-rc1 on PATH in the extracted directory.
+## Which version should I use?
 
-~~~text
-python -X utf8 -B check_names.py proof.ndjson
-leanchecker --from-export proof.ndjson
-leanchecker-paranoid --from-export proof.ndjson
-~~~
+- **Verification software 1.0.0** contains the simplified proof, updated local constructions and coverage tests. Use the [verification directory](verification/) for this argument. Cite the [fixed release](https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/verification-1.0.0) when identifying the software.
+- **Preprint v2.0** is the earlier [English outline](paper.pdf) and [formalization](Lean/). The [v2 release](https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/v2.0) and [Zenodo record](https://doi.org/10.5281/zenodo.25567087) remain available. Software version numbers are independent of preprint versions.
+- **Preprint v1.0** has a sign error in Section 5. The affected proof and certificates were replaced in v2. See the [correction](CHANGES.md). The theorem and sixteen-disk lower bound are unchanged.
 
-The name and axiom check and both replays returned exit status 0 locally. Expected proof.ndjson SHA-256 is a0781c3ba8ec762a518bfda53357d54541f60424d8af7810e7b0d9998dae16e0. The export lists propext, Quot.sound and Classical.choice. Both replay tools come from the same Lean distribution. No independent peer review is claimed.
+## Contributions and rights
 
-The source-only archive omits proof.ndjson. See [source build notes in Chinese](Lean/README.md), [pinned dependencies](Lean/dependencies.json) and [source hashes](Lean/manifest.json). Rebuilding from sources requires precompiled dependencies and adapting local Windows cache paths in the scripts. Replaying the checked archive does not require these caches.
+Yutong Ai selected the problem, directed the project, participated in developing and checking the arguments, and led the simplification. OpenAI GPT models contributed substantially to proofs, computation, formalization, review and writing. Google Gemini assisted primarily with Lean formalization. The author takes responsibility for the work.
 
-## Contributions
-
-The author directed the project, gathered literature, helped choose approaches and performed preliminary manual checks. OpenAI GPT models contributed substantially to mathematical arguments, experiments, formalization, review and writing. Gemini models assisted with formalization. All rights reserved.
+Copyright 2026 Yutong Ai. All rights reserved in the author's original material. See [rights](verification/RIGHTS.txt) and [third-party notices](verification/third-party/ATTRIBUTION.txt).

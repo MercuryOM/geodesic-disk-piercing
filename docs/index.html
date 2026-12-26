@@ -4,7 +4,7 @@
 <link rel="canonical" href="https://mercuryom.github.io/geodesic-disk-piercing/">
 <meta name="description" content="The exact piercing number for pairwise intersecting geodesic disks in a simple polygon is four. Preprint with a Lean 4 proof and a 16-disk lower bound.">
 <meta name="citation_title" content="Four Points Suffice to Pierce Pairwise Intersecting Geodesic Disks in a Simple Polygon">
-<meta name="citation_author" content="MercuryOM">
+<meta name="citation_author" content="Yutong Ai">
 <meta name="citation_publication_date" content="2026/12/23">
 <meta name="citation_doi" content="10.5281/zenodo.25567087">
 <meta name="citation_pdf_url" content="https://zenodo.org/records/25567087/files/paper.pdf">
@@ -14,12 +14,14 @@ body{color:#172f3c;background:#fcfbf7;font:18px/1.6 Georgia,serif;margin:auto;ma
 h1{font-size:clamp(32px,5vw,49px);line-height:1.1;letter-spacing:-.03em}h2{font-size:25px;margin-top:1.7em}
 header,nav,footer{font:15px/1.8 system-ui}header{color:#07665e;letter-spacing:.07em}a{color:#00685c;text-underline-offset:3px}nav{display:flex;gap:1.3em;flex-wrap:wrap}section{border-left:4px solid #098679;padding:1px 1.2em;background:#eaf3ee;margin:1.5em 0}footer{margin-top:3em;border-top:1px solid #bccbc4;padding-top:1em}code{font-size:.85em;overflow-wrap:anywhere}
 </style></head><body><header>DISCRETE GEOMETRY &nbsp; / &nbsp; PREPRINT · V2.0</header>
-<h1>Four Points Suffice to Pierce Pairwise Intersecting Geodesic Disks in a Simple Polygon</h1><p>MercuryOM · 23 December 2026 · Not peer reviewed</p>
+<h1>Four Points Suffice to Pierce Pairwise Intersecting Geodesic Disks in a Simple Polygon</h1><p>Yutong Ai · 23 December 2026 · Not peer reviewed</p>
 <nav><a href="https://zenodo.org/records/25567087/files/paper.pdf">Read the PDF</a><a href="https://doi.org/10.5281/zenodo.25567087">Zenodo DOI</a><a href="https://github.com/MercuryOM/geodesic-disk-piercing/tree/v2.0/Lean">Lean sources</a><a href="https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/v2.0">Proof archive</a></nav>
 <section><p><strong>Four points always suffice. Three can fail even in a square.</strong> The upper bound holds for arbitrary radii and includes infinite families of closed disks.</p></section>
 <h2>What does it mean to pierce a geodesic disk?</h2>
 <p>Inside a simple polygon, distance is measured along a shortest path that stays in the polygon. A disk contains all points within its radius in this distance. If every two disks intersect, how many points are needed to hit every disk at least once?</p>
 <h2>From five points to four</h2>
 <p>The preprint improves the <a href="https://doi.org/10.1016/j.comgeo.2022.101947">five-point bound of Abu-Affash, Carmi and Maman</a>. It uses directions at a minimax center and verified inequalities for the remaining geometric cases. A family of sixteen disks proves sharpness. See also the <a href="https://doi.org/10.1016/j.comgeo.2021.101774">earlier general bound</a> and the separate <a href="https://doi.org/10.1016/j.comgeo.2025.102209">unit disk problem</a>.</p>
-<h2>Check the proof</h2><p>The PDF gives an outline. The complete proof accompanies it. Inspect <a href="https://github.com/MercuryOM/geodesic-disk-piercing/blob/v2.0/Lean/Statement.lean">the expanded statements</a> and <a href="https://github.com/MercuryOM/geodesic-disk-piercing/blob/v2.0/Lean/Exact.lean">the sharp bound</a>, or follow the <a href="https://github.com/MercuryOM/geodesic-disk-piercing#inspect-and-replay">replay instructions</a>. Version 2 corrects a projection sign in Section 5 of version 1 and replaces the affected certificates.</p>
+<h2>Check the simplified proof</h2>
+<p>Yutong Ai · Verification software 1.0.0. The same result now has a simplified formal argument. <a href="https://github.com/MercuryOM/geodesic-disk-piercing/blob/verification-1.0.0/verification/Verification-Guide.pdf">Read the one-page guide</a> or <a href="https://github.com/MercuryOM/geodesic-disk-piercing/releases/tag/verification-1.0.0">download the arithmetic checks, Lean sources and complete replay archive</a>.</p>
+<h2>Earlier proof accompanying preprint v2</h2><p>The PDF gives an outline. The complete proof accompanies it. Inspect <a href="https://github.com/MercuryOM/geodesic-disk-piercing/blob/v2.0/Lean/Statement.lean">the expanded statements</a> and <a href="https://github.com/MercuryOM/geodesic-disk-piercing/blob/v2.0/Lean/Exact.lean">the sharp bound</a>, or follow the <a href="https://github.com/MercuryOM/geodesic-disk-piercing#inspect-and-replay">replay instructions</a>. Version 2 corrects a projection sign in Section 5 of version 1 and replaces the affected certificates.</p>
 <footer>Preprint DOI <a href="https://doi.org/10.5281/zenodo.25567087">10.5281/zenodo.25567087</a><br><a href="https://github.com/MercuryOM/geodesic-disk-piercing">Repository and AI contribution statement</a></footer></body></html>
